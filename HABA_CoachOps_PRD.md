@@ -3,8 +3,8 @@
 | Field | Value |
 |---|---|
 | **Title** | HABA CoachOps PWA |
-| **Version** | 1.2 |
-| **Date** | 2025-07-15 |
+| **Version** | 1.3 |
+| **Date** | 2025-07-16 |
 | **Author** | Hrutvik Ambekar |
 | **Status** | Draft |
 | **Repo** | https://github.com/HA-BA-2026/HABA-CoachOps |
@@ -1870,7 +1870,7 @@ Unchanged from the existing model.
   ```
   SessionEventQueue: { client_event_id, event_type, payload, queued_at, sync_status }
   ```
-- **PWA Manifest:** `manifest.json` with `name`, `short_name`, `theme_color: #0047AB`, `background_color`, `display: standalone`, `start_url`, and icon set at 192×192 and 512×512 px. Enables "Add to Home Screen" on Android Chrome and iOS Safari.
+- **PWA Manifest:** `manifest.json` with `name`, `short_name`, `theme_color: --vtmn-color-brand (confirmed value pending logo source file verification)`, `background_color`, `display: standalone`, `start_url`, and icon set at 192×192 and 512×512 px. Enables "Add to Home Screen" on Android Chrome and iOS Safari.
 - **Auth:** JWT stored in `localStorage["haba_coachops_token"]`. All `fetch` calls go through a wrapper that injects `Authorization: Bearer <token>` and handles 401 by clearing storage and redirecting to login.
 
 ### Backend — FastAPI
@@ -2020,99 +2020,157 @@ APP_VERSION               (default 1.2.0)
 
 ## 10. Design System Specification
 
-### Base
+### Base Framework
 
-**Decathlon Vitamin Web** — [https://github.com/Decathlon/vitamin-web](https://github.com/Decathlon/vitamin-web)
+**Decathlon Vitamin** design system ([https://github.com/Decathlon/vitamin-web](https://github.com/Decathlon/vitamin-web)) is the base layer for all HABA CoachOps UI.
 
-Install via npm:
-```bash
-npm install @vtmn/css @vtmn/web-components
-```
+Vitamin provides:
+- Spacing scale
+- Typography scale
+- Component library: buttons, cards, inputs, chips, bottom sheets, navigation bar
+- Motion tokens
+- Accessibility standards (WCAG 2.1 AA)
 
-Import the CSS tokens and component stylesheet:
-```html
-<link rel="stylesheet" href="node_modules/@vtmn/css/dist/index.css" />
-<script type="module" src="node_modules/@vtmn/web-components/dist/vitamix/vitamix.esm.js"></script>
-```
+HABA overrides **Vitamin's brand colour tokens only**. All other Vitamin tokens (spacing, radius, shadow, motion) are used as-is.
 
-### Color Overrides
+---
 
-Every instance of Decathlon brand blue is replaced with HABA blue `#0047AB`. The following CSS custom property overrides must be applied globally (in `src/style.css` or a `:root` block loaded after the Vitamin stylesheet):
+### HABA Blue
 
-```css
-:root {
-  /* Primary brand blue: Decathlon → HABA */
-  --vtmn-semantic-color-background-brand-primary: #0047AB;
-  --vtmn-semantic-color-content-brand-primary: #0047AB;
-  --vtmn-semantic-color-border-brand-primary: #0047AB;
-  --vtmn-color-brand-digital-light-1: #3370c4;
-  --vtmn-color-brand-digital-light-2: #6693d3;
-  --vtmn-color-brand-digital-dark-1: #003585;
-  --vtmn-color-brand-digital-dark-2: #002264;
-  --vtmn-color-brand-digital: #0047AB;
+> ⚠️ **Action required before build starts:** The primary brand colour below is a placeholder derived from the logo. It must be confirmed from the original logo source file (vector/AI/SVG) before any implementation begins. Update this section with the confirmed hex value and remove this notice.
 
-  /* Active / hover states */
-  --vtmn-semantic-color-background-brand-primary-hovered: #003585;
-  --vtmn-semantic-color-background-brand-primary-pressed: #002264;
+- **Primary brand colour (placeholder):** `#1877F2`
+- This value replaces every instance of Vitamin's `--vtmn-color-brand` token.
+- The existing attendance system used `#0047AB` — that value is superseded by the confirmed logo blue. Do not use `#0047AB` in new code.
+- All tints and shades of the brand colour are derived from the confirmed primary using Vitamin's standard tint/shade scale (10% lightness steps).
 
-  /* Accent: cork amber for primary CTA buttons */
-  --haba-color-accent: #e0932c;
-  --haba-color-accent-hover: #c97e22;
-  --haba-color-accent-pressed: #b06e1c;
-}
-```
+---
 
-**Primary CTA buttons** (`VtmnButton` with `variant="primary"`) are styled with `--haba-color-accent` as background. This requires a utility class override:
-```css
-vtmn-button[variant="primary"] {
-  --vtmn-button-primary-background-color: var(--haba-color-accent);
-  --vtmn-button-primary-background-color-hovered: var(--haba-color-accent-hover);
-  --vtmn-button-primary-background-color-pressed: var(--haba-color-accent-pressed);
-}
-```
+### Colour Token Overrides
+
+All colour values are expressed as CSS custom properties. The design token is the reference; hex values are the current placeholder assignments.
+
+#### Light Theme (`:root`)
+
+| Token | Value | Notes |
+|---|---|---|
+| `--vtmn-color-brand` | `#1877F2` | HABA blue — confirm before build |
+| `--vtmn-color-brand-hover` | derived | Darken 10% |
+| `--vtmn-color-brand-active` | derived | Darken 20% |
+| `--vtmn-color-background-primary` | `#FFFFFF` | — |
+| `--vtmn-color-background-secondary` | `#F5F5F5` | — |
+| `--vtmn-color-content-primary` | `#1A1A1A` | — |
+| `--vtmn-color-content-secondary` | `#6B7280` | — |
+| `--vtmn-color-accent` | `#E0932C` | Cork amber — HABA CTA accent, unchanged |
+| `--vtmn-color-success` | `#2F9E58` | — |
+| `--vtmn-color-danger` | `#B8452F` | — |
+| `--vtmn-color-warning` | `#E0932C` | — |
+
+#### Dark Theme (`:root[data-theme="dark"]`)
+
+| Token | Value | Notes |
+|---|---|---|
+| `--vtmn-color-brand` | `#1877F2` | Same brand blue — does not change between themes |
+| `--vtmn-color-brand-hover` | derived | Lighten 10% in dark context |
+| `--vtmn-color-background-primary` | `#121212` | — |
+| `--vtmn-color-background-secondary` | `#1E1E1E` | — |
+| `--vtmn-color-background-tertiary` | `#2A2A2A` | — |
+| `--vtmn-color-content-primary` | `#F5F5F5` | — |
+| `--vtmn-color-content-secondary` | `#9CA3AF` | — |
+| `--vtmn-color-accent` | `#E0932C` | Unchanged |
+| `--vtmn-color-success` | `#34D974` | — |
+| `--vtmn-color-danger` | `#FF6B6B` | — |
+| `--vtmn-color-warning` | `#FFA94D` | — |
+
+**Surface elevation in dark mode** (no pure-black cards):
+- Level 1: `#1E1E1E`
+- Level 2: `#242424`
+- Level 3: `#2A2A2A`
+
+---
 
 ### Typography
 
-No custom font downloads. System font stack:
-```css
-:root {
-  --vtmn-typo-font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-}
-```
+- **Font family:** System font stack only — no custom font downloads (PWA performance requirement, also stated in C3).
+  ```
+  -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif
+  ```
+- **Type scale** (follows Vitamin's scale):
 
-### Component-to-Screen Mapping
-
-| Screen / Element | Vitamin Component | Notes |
+| Role | Size | Weight |
 |---|---|---|
-| Session card (active, completed) | `VtmnCard` | Use `elevated` variant |
-| Timing flag badge (late arrival etc.) | `VtmnBadge` | Yellow/warning colour |
-| Session status pill | `VtmnChip` | Non-interactive chip |
-| Pending sync indicator | `VtmnBadge` with icon | Orange colour |
-| Bottom navigation (coach) | `VtmnBottomNavigation` | 4 tabs: Home, Batches, Leave, Salary |
-| Bottom navigation (admin) | `VtmnBottomNavigation` | 4 tabs: Dashboard, Coaches, Attendance, Salary |
-| Student presence toggle | `VtmnToggle` | Green when present |
-| Leave application form | `VtmnTextInput`, `VtmnSelect`, `VtmnDatePicker` | — |
-| Salary breakdown table | `VtmnList` | — |
-| Notification bell | `VtmnButton` with icon + `VtmnBadge` | Unread count badge |
-| Modal confirmations | `VtmnModal` | Approve/reject flows |
-| Loading states | `VtmnProgressbar` or `VtmnSkeleton` | — |
-| Error / success toasts | `VtmnSnackbar` | — |
-| CSV export / PDF download button | `VtmnButton` variant `secondary` | — |
-| Mark all present / bulk action | `VtmnButton` variant `primary` (amber) | — |
+| Display | 32px | Bold |
+| Heading 1 | 24px | Bold |
+| Heading 2 | 20px | SemiBold |
+| Heading 3 | 16px | Bold |
+| Body | 16px | Regular |
+| Body small | 14px | Regular |
+| Caption | 12px | Regular |
+
+- **Monospace face** (timestamps, payslip numbers):
+  ```
+  ui-monospace, SFMono-Regular, Menlo, Consolas, monospace
+  ```
+
+---
+
+### Spacing & Radius
+
+- **Base grid:** 4px. Scale: 4, 8, 12, 16, 24, 32, 48px (Vitamin standard).
+- **Border radius:**
+
+| Name | Value |
+|---|---|
+| Small | 4px |
+| Medium | 8px |
+| Large | 16px |
+| Pill | 9999px |
+| Card | 12px |
+
+---
+
+### Component Usage
+
+| Component | Vitamin Component | Notes |
+|---|---|---|
+| Primary buttons | `VtmnButton` (primary variant) | Uses `--vtmn-color-brand` |
+| CTA button (CHECK IN) | `VtmnButton` (primary variant) | Uses `--vtmn-color-accent` |
+| Bottom navigation | `VtmnNavBar` | 4 items max on coach app |
+| Cards | `VtmnCard` | 12px radius |
+| Form inputs | `VtmnTextInput` | Floating label |
+| P/A toggles | `VtmnChip` | Attendance screen |
+| Confirmations, time-picker | `VtmnBottomSheet` | — |
+| Notification counts | `VtmnBadge` | — |
+| Loading states | Skeleton loaders | On all data-loading states |
+
+---
+
+### Light / Dark Theme Switching
+
+- **Toggle:** Sun/moon icon in the app header on both the coach app and admin portal.
+- **Default:** Follows system preference (`prefers-color-scheme` media query).
+- **Persistence:** User preference stored in `localStorage` under `haba_theme`.
+- **Switch behaviour:** Instant, no page reload. Theme is applied by swapping `data-theme` attribute on `:root` — a CSS custom property swap.
+- **Implementation:** Single CSS file with `:root` (light defaults) and `:root[data-theme="dark"]` overrides.
+- **Contrast:** Both themes meet WCAG 2.1 AA — minimum 4.5:1 for body text, 3:1 for large text and UI components.
+
+---
+
+### Logo Usage
+
+- The **HA lettermark** (black circle, HABA blue letters) is used as the app icon and PWA splash icon.
+- **App header — light theme:** Wordmark "HABA CoachOps" in `--vtmn-color-brand`.
+- **App header — dark theme:** Same wordmark colour (`--vtmn-color-brand` works on both backgrounds). Do **not** place the black-circle logo on dark backgrounds — use the lettermark only (HA in brand blue, no circle) on the dark theme.
+
+---
 
 ### Accessibility
 
-- Minimum touch target size: 44 × 44 px (enforced via CSS `min-height`/`min-width` on all interactive elements).
-- Colour contrast: all text on `#0047AB` background uses white (`#FFFFFF`), which passes WCAG 2.1 AA (contrast ratio ≈ 7.5:1). Amber `#e0932c` on white background uses dark text (`#1a1a1a`).
-- Icon-only buttons (e.g. notification bell, break button) must have `aria-label` attributes.
-- All form inputs have associated `<label>` elements or `aria-label`.
-- Error messages are associated with their input via `aria-describedby`.
-- Focus ring is visible (do not remove outline globally).
-- Screen reader: Vitamin components include ARIA roles by default; verify with VoiceOver (iOS) and TalkBack (Android).
-
-### Dark Mode
-
-Not in scope for Phase 1. Noted as a Phase 2 enhancement. Do not implement `prefers-color-scheme` in Phase 1.
+- All interactive elements have `:focus-visible` outlines in `--vtmn-color-brand`.
+- Touch targets: minimum 44×44px (Apple HIG / Android guideline).
+- Reduced motion: all animations respect `prefers-reduced-motion`.
+- Screen reader: all icon-only buttons have `aria-label`.
+- WCAG 2.1 AA compliance is mandatory from day one (also stated in C6).
 
 ---
 
@@ -2172,6 +2230,10 @@ Actions that require network: magic-link login, leave application, PDF download,
 | Chrome (desktop) | 90+ | Install PWA |
 
 **Web Push API:** supported on all target browsers except iOS Safari < 16.4. For iOS < 16.4, fall back to in-app notifications only (no background push). Users on iOS 16.4+ get full push support.
+
+### Theming
+
+The application must support light and dark themes. Default follows system preference (`prefers-color-scheme`). The user can override via a toggle in the app header. The preference is persisted across sessions in `localStorage`. Both themes are tested for WCAG 2.1 AA contrast compliance.
 
 ### Data Retention
 
@@ -2339,4 +2401,4 @@ For future-phase items (carry-forward activation, Radlo integration, WhatsApp up
 
 ---
 
-*End of HABA CoachOps PRD v1.2*
+*End of HABA CoachOps PRD v1.3*
